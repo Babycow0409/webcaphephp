@@ -52,13 +52,16 @@ function checkOrderSystemDb($conn) {
     
     $result3 = ensureColumnExists($conn, "orders", "order_date", "DATETIME DEFAULT CURRENT_TIMESTAMP", "payment_method");
     if ($result3) $messages[] = "Checked orders.order_date column";
+
+    $result4 = ensureColumnExists($conn, "orders", "payment_status", "VARCHAR(20) NOT NULL DEFAULT 'pending'", "payment_method");
+    if ($result4) $messages[] = "Checked orders.payment_status column";
     
     // Check order_items table columns
-    $result4 = ensureColumnExists($conn, "order_items", "product_id", "INT", "order_id");
-    if ($result4) $messages[] = "Checked order_items.product_id column";
+    $result5 = ensureColumnExists($conn, "order_items", "product_id", "INT", "order_id");
+    if ($result5) $messages[] = "Checked order_items.product_id column";
     
-    $result5 = ensureColumnExists($conn, "order_items", "image", "VARCHAR(255) NULL", "price");
-    if ($result5) $messages[] = "Checked order_items.image column";
+    $result6 = ensureColumnExists($conn, "order_items", "image", "VARCHAR(255) NULL", "price");
+    if ($result6) $messages[] = "Checked order_items.image column";
     
     return $messages;
 }

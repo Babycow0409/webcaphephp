@@ -35,86 +35,106 @@ if ($check_date_column->num_rows == 0) {
 }
 
 // Hiển thị thông tin đơn hàng của người dùng
-$query = "SELECT * FROM orders WHERE user_id = {$_SESSION['user_id']} ORDER BY order_date DESC";
-$result = $conn->query($query);
+// Sử dụng prepared statement để tránh SQL injection và đảm bảo lấy đúng tất cả đơn hàng
+$stmt = $conn->prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$result = $stmt->get_result();
 $orders = [];
-if ($result->num_rows > 0) {
+if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         $orders[] = $row;
     }
-    
-    // Cập nhật dữ liệu thiếu trong bảng
-    foreach ($orders as $order) {
-        $updates = [];
+}
+$stmt->close();
+
+// Cập nhật dữ liệu thiếu trong bảng (chỉ cập nhật, không fetch lại)
+if (!empty($orders)) {
+    foreach ($orders as $index => $order) {
+        $order_id = $order['id'];
         
-        // Kiểm tra và cập nhật các trường thiếu
-        if (empty($order['order_date']) && !empty($order['created_at'])) {
-            $updates[] = "order_date = '{$order['created_at']}'";
-        } elseif (empty($order['order_date'])) {
-            $now = date('Y-m-d H:i:s');
-            $updates[] = "order_date = '$now'";
+        // Kiểm tra và cập nhật order_date nếu thiếu
+        if (empty($order['order_date'])) {
+            if (!empty($order['created_at'])) {
+                $new_date = $order['created_at'];
+            } else {
+                $new_date = date('Y-m-d H:i:s');
+            }
+            $update_stmt = $conn->prepare("UPDATE orders SET order_date = ? WHERE id = ?");
+            $update_stmt->bind_param("si", $new_date, $order_id);
+            $update_stmt->execute();
+            $update_stmt->close();
+            $orders[$index]['order_date'] = $new_date;
         }
         
         // Nếu không có total_amount, điền giá trị
         if (empty($order['total_amount'])) {
             // Truy vấn items để tính tổng
-            $items_query = "SELECT SUM(price * quantity) as total FROM order_items WHERE order_id = {$order['id']}";
-            $items_result = $conn->query($items_query);
-            if ($items_result->num_rows > 0) {
+            $items_stmt = $conn->prepare("SELECT SUM(price * quantity) as total FROM order_items WHERE order_id = ?");
+            $items_stmt->bind_param("i", $order_id);
+            $items_stmt->execute();
+            $items_result = $items_stmt->get_result();
+            if ($items_result && $items_result->num_rows > 0) {
                 $total_row = $items_result->fetch_assoc();
                 $total = $total_row['total'] ?: 0;
-                $updates[] = "total_amount = $total";
             } else {
-                $updates[] = "total_amount = 0";
+                $total = 0;
             }
-        }
-        
-        // Cập nhật dữ liệu nếu có thay đổi
-        if (!empty($updates)) {
-            $update_sql = "UPDATE orders SET " . implode(", ", $updates) . " WHERE id = {$order['id']}";
-            $conn->query($update_sql);
+            $items_stmt->close();
+            
+            // Cập nhật total_amount
+            $update_stmt = $conn->prepare("UPDATE orders SET total_amount = ? WHERE id = ?");
+            $update_stmt->bind_param("di", $total, $order_id);
+            $update_stmt->execute();
+            $update_stmt->close();
+            $orders[$index]['total_amount'] = $total;
         }
     }
 }
 
-// Cập nhật order_number cho các đơn hàng chưa có
-foreach ($orders as &$order) {
+// Cập nhật order_number cho các đơn hàng chưa có và thiết lập display_id
+foreach ($orders as $index => $order) {
     // Để hiển thị, ưu tiên sử dụng custom_order_id nếu có
     if (empty($order['display_id'])) {
         if (!empty($order['custom_order_id'])) {
-            $order['display_id'] = $order['custom_order_id'];
+            $orders[$index]['display_id'] = $order['custom_order_id'];
         } elseif (!empty($order['order_number'])) {
-            $order['display_id'] = $order['order_number'];
+            $orders[$index]['display_id'] = $order['order_number'];
         } else {
-            $order['display_id'] = $order['id'];
+            $orders[$index]['display_id'] = $order['id'];
         }
     }
     
     if (empty($order['order_number'])) {
         $order_id = $order['id'];
         // Sử dụng order_date nếu có, nếu không dùng thời gian hiện tại
-        $date_str = !empty($order['order_date']) ? $order['order_date'] : date('YmdHis');
+        $date_str = !empty($order['order_date']) ? $order['order_date'] : date('Y-m-d H:i:s');
         $new_order_number = 'ORDER' . date('YmdHis', strtotime($date_str)) . rand(100, 999);
         
-        $stmt = $conn->prepare("UPDATE orders SET order_number = ? WHERE id = ?");
-        $stmt->bind_param("si", $new_order_number, $order_id);
-        $stmt->execute();
+        $update_stmt2 = $conn->prepare("UPDATE orders SET order_number = ? WHERE id = ?");
+        $update_stmt2->bind_param("si", $new_order_number, $order_id);
+        $update_stmt2->execute();
+        $update_stmt2->close();
         
-        $order['order_number'] = $new_order_number;
+        $orders[$index]['order_number'] = $new_order_number;
+        // Cập nhật display_id nếu chưa có custom_order_id
+        if (empty($order['custom_order_id'])) {
+            $orders[$index]['display_id'] = $new_order_number;
+        }
     }
     
     // Kiểm tra và thiết lập giá trị mặc định cho các trường thiếu
     if (empty($order['created_at']) && !empty($order['order_date'])) {
-        $order['created_at'] = $order['order_date'];
+        $orders[$index]['created_at'] = $order['order_date'];
     } elseif (empty($order['created_at'])) {
-        $order['created_at'] = date('Y-m-d H:i:s');
+        $orders[$index]['created_at'] = date('Y-m-d H:i:s');
     }
     
     // Đảm bảo order_total có giá trị
     if (empty($order['order_total']) && !empty($order['total_amount'])) {
-        $order['order_total'] = $order['total_amount'];
+        $orders[$index]['order_total'] = $order['total_amount'];
     } elseif (empty($order['order_total'])) {
-        $order['order_total'] = 0;
+        $orders[$index]['order_total'] = 0;
     }
 }
 

@@ -88,6 +88,7 @@ if ($orders_exist) {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
+            background-color: #f8f9fa;
         }
         .container-fluid {
             padding: 0;
@@ -239,11 +240,24 @@ if ($orders_exist) {
                                                             <div class="collapse" id="customer-<?php echo $customer['id']; ?>">
                                                                 <div class="card card-body m-2">
                                                                     <h6>Đơn hàng gần đây:</h6>
+                                                                    <div class="mb-3">
+                                                                        <a href="../customers/view.php?id=<?php echo $customer['id']; ?>" class="btn btn-sm btn-outline-secondary">
+                                                                            <i class="fas fa-user mr-1"></i>Xem chi tiết khách hàng
+                                                                        </a>
+                                                                    </div>
                                                                     <ul class="list-group">
                                                                         <?php foreach (array_slice($customer['orders'], 0, 5) as $order): ?>
                                                                             <li class="list-group-item d-flex justify-content-between align-items-center">
                                                                                 <span>Đơn hàng #<?php echo $order['id']; ?></span>
-                                                                                <span class="badge badge-primary"><?php echo number_format($order['amount'], 0, ',', '.'); ?>đ</span>
+                                                                                <div class="d-flex align-items-center">
+                                                                                    <span class="badge badge-primary mr-2 mb-0"><?php echo number_format($order['amount'], 0, ',', '.'); ?>đ</span>
+                                                                                    <button type="button"
+                                                                                            class="btn btn-sm btn-outline-primary"
+                                                                                            title="Xem chi tiết đơn hàng"
+                                                                                            onclick="window.location.href='../orders/view.php?id=<?php echo $order['id']; ?>'">
+                                                                                        <i class="fas fa-eye mr-1"></i>Chi tiết
+                                                                                    </button>
+                                                                                </div>
                                                                             </li>
                                                                         <?php endforeach; ?>
                                                                     </ul>

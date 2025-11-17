@@ -177,6 +177,7 @@ while ($row = $result->fetch_assoc()) {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
+            background-color: #f8f9fa;
         }
         .container-fluid {
             padding: 0;

@@ -1,11 +1,5 @@
 <?php
-session_start();
-
-// Kiểm tra đăng nhập admin
-if (!isset($_SESSION["admin"])) {
-    header("Location: ../login.php");
-    exit();
-}
+$page_title = "Quản lý người dùng";
 
 // Kết nối database
 $servername = "localhost";
@@ -33,69 +27,41 @@ if (!empty($search)) {
 $sql = "SELECT * FROM users $where_clause ORDER BY id DESC";
 $result = $conn->query($sql);
 
-// Đóng kết nối
-$conn->close();
+// Include header
+require_once __DIR__ . '/../includes/admin-header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản lý người dùng - Admin</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <style>
-    body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-    }
-
-    .container-fluid {
-        padding: 0;
-    }
-
-    .sidebar {
-        background-color: #343a40;
-        color: white;
-        min-height: 100vh;
-        padding-top: 20px;
-    }
-
-    .sidebar .nav-link {
-        color: rgba(255, 255, 255, .75);
-        padding: 10px 20px;
-    }
-
-    .sidebar .nav-link:hover {
-        color: white;
-        background-color: rgba(255, 255, 255, .1);
-    }
-
-    .sidebar .nav-link.active {
-        color: white;
-        background-color: rgba(255, 255, 255, .2);
-    }
-
+<style>
     .content {
+        background-color: white;
+        color: #000;
+    }
+    
+    .content-wrapper {
+        background-color: white;
+        color: #000;
         padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
     }
-
-    .header {
-        background-color: #f8f9fa;
-        padding: 15px 20px;
-        border-bottom: 1px solid #dee2e6;
-        margin-bottom: 20px;
-    }
-
+    
     .search-box {
         margin-bottom: 20px;
+        color: #000;
     }
 
+    .table {
+        background-color: white;
+        color: #000;
+    }
+    
     .table th {
         background-color: #f8f9fa;
+        color: #495057;
+    }
+    
+    .table td {
+        color: #000;
     }
 
     .status-badge {
@@ -108,75 +74,32 @@ $conn->close();
     .btn-group .btn {
         margin: 0 2px;
     }
-    </style>
-</head>
+    
+    .alert {
+        color: #000;
+    }
+</style>
 
-<body>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-md-2 sidebar">
-                <h4 class="text-center mb-4">Admin Panel</h4>
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link" href="../index.php">
-                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../products/index.php">
-                            <i class="fas fa-coffee mr-2"></i> Sản phẩm
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../orders/index.php">
-                            <i class="fas fa-shopping-cart mr-2"></i> Đơn hàng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="../users/index.php">
-                            <i class="fas fa-users mr-2"></i> Người dùng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../statistics/top-customers.php">
-                            <i class="fas fa-chart-bar mr-2"></i> Thống kê
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../logout.php">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
-                        </a>
-                    </li>
-                </ul>
-            </div>
+<div class="content-wrapper">
+<?php if (isset($_SESSION['success_message'])): ?>
+<div class="alert alert-success alert-dismissible fade show">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <?php 
+    echo $_SESSION['success_message'];
+    unset($_SESSION['success_message']);
+    ?>
+</div>
+<?php endif; ?>
 
-            <!-- Main content -->
-            <div class="col-md-10">
-                <div class="header">
-                    <h2>Quản lý người dùng</h2>
-                </div>
+<?php if (isset($_GET['error'])): ?>
+<div class="alert alert-danger alert-dismissible fade show">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <?php echo htmlspecialchars($_GET['error']); ?>
+</div>
+<?php endif; ?>
 
-                <div class="content">
-                    <?php if (isset($_SESSION['success_message'])): ?>
-                    <div class="alert alert-success alert-dismissible fade show">
-                        <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        <?php 
-                        echo $_SESSION['success_message'];
-                        unset($_SESSION['success_message']);
-                        ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <?php if (isset($_GET['error'])): ?>
-                    <div class="alert alert-danger alert-dismissible fade show">
-                        <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        <?php echo htmlspecialchars($_GET['error']); ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <!-- Search box -->
-                    <div class="search-box d-flex justify-content-between align-items-center">
+<!-- Search box -->
+<div class="search-box d-flex justify-content-between align-items-center">
                         <form action="" method="GET" class="form-inline">
                             <div class="input-group">
                                 <input type="text" name="search" class="form-control"
@@ -192,10 +115,10 @@ $conn->close();
                         <a href="add_user.php" class="btn btn-success">
                             <i class="fas fa-user-plus"></i> Thêm người dùng
                         </a>
-                    </div>
+</div>
 
-                    <!-- Users table -->
-                    <div class="table-responsive">
+<!-- Users table -->
+<div class="table-responsive">
                         <table class="table table-bordered table-hover">
                             <thead>
                                 <tr>
@@ -271,40 +194,38 @@ $conn->close();
                                 <?php endif; ?>
                             </tbody>
                         </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+</div>
+</div>
 
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script>
+function toggleUserStatus(userId, action) {
+    const confirmMessage = action === 'activate' ?
+        'Bạn có chắc chắn muốn mở khóa tài khoản này? Người dùng sẽ có thể đăng nhập và sử dụng hệ thống.' :
+        'Bạn có chắc chắn muốn khóa tài khoản này? Người dùng sẽ không thể đăng nhập và sử dụng hệ thống.';
 
-    <script>
-    function toggleUserStatus(userId, action) {
-        const confirmMessage = action === 'activate' ?
-            'Bạn có chắc chắn muốn mở khóa tài khoản này? Người dùng sẽ có thể đăng nhập và sử dụng hệ thống.' :
-            'Bạn có chắc chắn muốn khóa tài khoản này? Người dùng sẽ không thể đăng nhập và sử dụng hệ thống.';
-
-        if (confirm(confirmMessage)) {
-            fetch(`toggle_status.php?id=${userId}&action=${action}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        alert(data.message);
-                        location.reload();
-                    } else {
-                        alert('Có lỗi xảy ra: ' + data.message);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Có lỗi xảy ra khi thay đổi trạng thái tài khoản');
-                });
-        }
+    if (confirm(confirmMessage)) {
+        fetch(`toggle_status.php?id=${userId}&action=${action}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    location.reload();
+                } else {
+                    alert('Có lỗi xảy ra: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Có lỗi xảy ra khi thay đổi trạng thái tài khoản');
+            });
     }
-    </script>
-</body>
+}
+</script>
 
-</html>
+<?php
+// Đóng kết nối
+$conn->close();
+
+// Include footer
+require_once __DIR__ . '/../includes/admin-footer.php';
+?>

@@ -40,8 +40,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $hashed_password = '*' . strtoupper(sha1(sha1($password, true)));
         
         // Thêm người dùng mới vào bảng users
-        $stmt = $conn->prepare("INSERT INTO users (username, email, password, fullname, phone) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("sssss", $username, $email, $hashed_password, $fullname, $phone);
+        $stmt = $conn->prepare("INSERT INTO users (username, email, password, fullname, phone, address, city) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("sssssss", $username, $email, $hashed_password, $fullname, $phone, $address, $city);
         
         if ($stmt->execute()) {
             // Lấy ID người dùng vừa thêm
@@ -255,6 +255,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <div class="form-group">
                     <label for="phone">Số điện thoại*</label>
                     <input type="tel" id="phone" name="phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Địa chỉ</label>
+                    <input type="text" id="address" name="address" placeholder="Số nhà, đường, phường/xã">
+                </div>
+                
+                <div class="form-group">
+                    <label for="city">Tỉnh/Thành phố</label>
+                    <input type="text" id="city" name="city" placeholder="Ví dụ: TP.HCM">
                 </div>
                 
                 <button type="submit" class="submit-btn">Đăng ký</button>

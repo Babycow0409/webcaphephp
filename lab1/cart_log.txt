@@ -12570,3 +12570,62 @@
 2025-05-13 07:19:10 - Check cart session: false, count: 0
 2025-05-13 07:19:13 - Check cart session: false, count: 0
 2025-05-13 07:19:52 - Check cart session: false, count: 0
+2025-09-09 09:56:04 - Check cart session: false, count: 0
+2025-09-09 09:56:04 - Sync cart request received, POST data: Array
+(
+    [cart_data] => [{"id":20,"name":"Robusta Uganda","price":200000,"image":"uploads/products/product_6805d87d6a14b.jpg","quantity":2},{"id":21,"name":"Robusta Việt Nam (Cà phê Vối)","price":150000,"image":"uploads/products/product_6805d8b4a0501.jpg","quantity":4},{"id":22,"name":"Robusta Ấn Độ (Indian Robusta Cherry)","price":350000,"image":"uploads/products/product_6805da1d277cd.png","quantity":3},{"id":23,"name":"Robusta Buôn Ma Thuột","price":150000,"image":"uploads/products/product_6820415606312.jpg","quantity":2},{"id":24,"name":"Robusta Indonesia (Java, Sumatra)","price":300000,"image":"uploads/products/product_682041dee6967.jpg","quantity":1},{"id":25,"name":"Robusta Brazil (Conilon)","price":350000,"image":"uploads/products/product_6820472686640.jpg","quantity":1},{"id":26,"name":"Robusta Congo (DRC – Democratic Republic of Congo)","price":350000,"image":"uploads/products/product_68204dc0ae5fb.png","quantity":1},{"id":77,"name":"hiu","price":1000000,"image":"uploads/products/product_6822b8b8409f1.jpg","quantity":1}]
+)
+
+2025-09-09 09:56:04 - Cart data received: [{"id":20,"name":"Robusta Uganda","price":200000,"image":"uploads/products/product_6805d87d6a14b.jpg","quantity":2},{"id":21,"name":"Robusta Việt Nam (Cà phê Vối)","price":150000,"image":"uploads/products/product_6805d8b4a0501.jpg","quantity":4},{"id":22,"name":"Robusta Ấn Độ (Indian Robusta Cherry)","price":350000,"image":"uploads/products/product_6805da1d277cd.png","quantity":3},{"id":23,"name":"Robusta Buôn Ma Thuột","price":150000,"image":"uploads/products/product_6820415606312.jpg","quantity":2},{"id":24,"name":"Robusta Indonesia (Java, Sumatra)","price":300000,"image":"uploads/products/product_682041dee6967.jpg","quantity":1},{"id":25,"name":"Robusta Brazil (Conilon)","price":350000,"image":"uploads/products/product_6820472686640.jpg","quantity":1},{"id":26,"name":"Robusta Congo (DRC – Democratic Republic of Congo)","price":350000,"image":"uploads/products/product_68204dc0ae5fb.png","quantity":1},{"id":77,"name":"hiu","price":1000000,"image":"uploads/products/product_6822b8b8409f1.jpg","quantity":1}]
+2025-09-09 09:56:04 - Sync cart success: 8 sản phẩm
+2025-09-09 09:56:18 - Check cart session: false, count: 0
+2025-10-19 11:05:40 - Check cart session: false, count: 0
+2025-10-19 11:05:41 - Sync cart request received, POST data: Array
+(
+    [cart_data] => [{"id":22,"name":"Robusta Ấn Độ (Indian Robusta Cherry)","price":350000,"image":"uploads/products/product_6805da1d277cd.png","quantity":23}]
+)
+
+2025-10-19 11:05:41 - Cart data received: [{"id":22,"name":"Robusta Ấn Độ (Indian Robusta Cherry)","price":350000,"image":"uploads/products/product_6805da1d277cd.png","quantity":23}]
+2025-10-19 11:05:41 - Sync cart success: 1 sản phẩm
+2025-10-19 11:05:45 - Check cart session: true, count: 1
+2025-10-19 11:07:12 - Check cart session: true, count: 1
+2025-10-19 11:08:04 - Check cart session: true, count: 1
+2025-10-19 13:54:29 - Check cart session: false, count: 0
+2025-10-19 13:54:36 - Check cart session: false, count: 0
+2025-10-19 14:15:56 - Check cart session: false, count: 0
+2025-10-19 14:15:58 - Check cart session: false, count: 0
+2025-11-08 10:26:44 - Check cart session: false, count: 0
+2025-11-08 10:44:14 - Check cart session: false, count: 0
+2025-11-08 10:44:16 - Check cart session: false, count: 0
+2025-11-12 17:30:39 - Check cart session: false, count: 0
+2025-11-12 17:30:51 - Check cart session: false, count: 0
+2025-11-12 18:10:21 - Check cart session: false, count: 0
+2025-11-12 18:10:23 - Check cart session: false, count: 0
+2025-11-12 18:10:29 - Check cart session: false, count: 0
+2025-11-12 18:12:28 - Check cart session: false, count: 0
+2025-11-12 18:12:29 - Check cart session: false, count: 0
+2025-11-12 18:12:30 - Check cart session: false, count: 0
+2025-11-12 18:12:31 - Check cart session: false, count: 0
+2025-11-12 18:31:38 - Check cart session: false, count: 0
+2025-11-12 18:31:40 - Check cart session: false, count: 0
+2025-11-12 18:31:40 - Check cart session: false, count: 0
+2025-11-12 18:31:42 - Check cart session: false, count: 0
+2025-11-12 18:31:43 - Check cart session: false, count: 0
+2025-11-12 18:31:44 - Check cart session: false, count: 0
+2025-11-12 18:31:44 - Check cart session: false, count: 0
+2025-11-12 18:31:47 - Check cart session: false, count: 0
+2025-11-12 18:31:47 - Check cart session: false, count: 0
+2025-11-12 18:31:52 - Check cart session: false, count: 0
+2025-11-12 18:31:54 - Check cart session: false, count: 0
+2025-11-12 18:32:21 - Check cart session: false, count: 0
+2025-11-12 18:32:24 - Check cart session: false, count: 0
+2025-11-12 18:32:46 - Check cart session: false, count: 0
+2025-11-12 18:32:49 - Check cart session: false, count: 0
+2025-11-12 18:32:59 - Check cart session: false, count: 0
+2025-11-12 18:33:08 - Check cart session: false, count: 0
+2025-11-12 18:33:22 - Check cart session: false, count: 0
+2025-11-12 18:33:23 - Check cart session: false, count: 0
+2025-11-12 18:33:24 - Check cart session: false, count: 0
+2025-11-12 18:33:25 - Check cart session: false, count: 0
+2025-11-12 18:33:26 - Check cart session: false, count: 0
+2025-11-12 18:33:27 - Check cart session: false, count: 0

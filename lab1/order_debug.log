@@ -357,3 +357,12 @@ Total: 1600000
 2025-05-13 07:14:46 - ORDER CREATED: Created order ID: 33 (Custom ID: ORDER20250513071446)
 2025-05-13 07:14:46 - TRANSACTION COMPLETED
 2025-05-13 07:14:46 - VERIFICATION: Verified order exists - ID: 33 | User ID: 7 | Total: 1600000.00
+2025-11-12 17:30:48 - PRE-ORDER: User ID: 5
+Email: phamhoangquan11105@gmail.com
+Fullname: pp
+2025-11-12 17:30:48 - INSERT DATA: Attempting to insert order with user_id: 5
+Name: pp
+Total: 600000
+2025-11-12 17:30:48 - ORDER CREATED: Created order ID: 15 (Custom ID: ORDER20251112173048)
+2025-11-12 17:30:48 - TRANSACTION COMPLETED
+2025-11-12 17:30:48 - VERIFICATION: Verified order exists - ID: 15 | User ID: 5 | Total: 600000.00

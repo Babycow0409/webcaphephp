@@ -1,17 +1,14 @@
 <?php
-session_start();
-
-// Kiểm tra đăng nhập
-if (!isset($_SESSION["admin"])) {
-    header("Location: ../login.php");
-    exit();
-}
-
 // Kết nối database
 $servername = "localhost";
 $username = "root";
 $password = "";
 $dbname = "lab1";
+
+$dbChecks = __DIR__ . '/../../includes/db_checks.php';
+if (file_exists($dbChecks)) {
+    require_once $dbChecks;
+}
 
 // Tạo kết nối
 $conn = new mysqli($servername, $username, $password, $dbname);
@@ -30,46 +27,79 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 $order_id = intval($_GET['id']);
 
 // Cập nhật trạng thái đơn hàng nếu có yêu cầu
+if (function_exists('ensureColumnExists')) {
+    ensureColumnExists($conn, 'orders', 'payment_status', "VARCHAR(20) NOT NULL DEFAULT 'pending'", 'payment_method');
+}
+
 if (isset($_POST['action']) && $_POST['action'] == 'update_status' && isset($_POST['status'])) {
     $new_status = $_POST['status'];
     $status_note = isset($_POST['status_note']) ? trim($_POST['status_note']) : '';
+    $new_payment_status = isset($_POST['payment_status']) ? $_POST['payment_status'] : null;
     
     $allowed_statuses = ['pending', 'confirmed', 'processing', 'shipping', 'delivered', 'cancelled'];
+    $allowed_payment_statuses = ['pending', 'paid', 'failed', 'refunded'];
     
-    if (in_array($new_status, $allowed_statuses)) {
+    $status_valid = in_array($new_status, $allowed_statuses);
+    $payment_status_valid = $new_payment_status === null || in_array($new_payment_status, $allowed_payment_statuses, true);
+    
+    if ($status_valid && $payment_status_valid) {
         // Kiểm tra xem cột status_note có tồn tại trong bảng orders không
         $check_column = "SHOW COLUMNS FROM orders LIKE 'status_note'";
         $column_result = $conn->query($check_column);
+        $has_status_note = $column_result->num_rows > 0;
         
-        if ($column_result->num_rows > 0) {
-            // Nếu cột status_note tồn tại, sử dụng câu truy vấn ban đầu
-            $sql = "UPDATE orders SET status = ?, status_note = ?, updated_at = NOW() WHERE id = ?";
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param("ssi", $new_status, $status_note, $order_id);
-        } else {
-            // Nếu cột status_note không tồn tại, bỏ qua cột này trong câu truy vấn
-            // Kiểm tra xem cột updated_at có tồn tại không
-            $check_updated_column = "SHOW COLUMNS FROM orders LIKE 'updated_at'";
-            $updated_column_result = $conn->query($check_updated_column);
-            
-            if ($updated_column_result->num_rows > 0) {
-                $sql = "UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?";
-            } else {
-                $sql = "UPDATE orders SET status = ? WHERE id = ?";
-            }
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param("si", $new_status, $order_id);
+        // Kiểm tra cột updated_at
+        $check_updated_column = "SHOW COLUMNS FROM orders LIKE 'updated_at'";
+        $updated_column_result = $conn->query($check_updated_column);
+        $has_updated_at = $updated_column_result->num_rows > 0;
+        
+        // Xây dựng câu SQL động
+        $update_fields = ['status = ?'];
+        $params = [$new_status];
+        $param_types = 's';
+        
+        if ($new_payment_status !== null) {
+            $update_fields[] = 'payment_status = ?';
+            $params[] = $new_payment_status;
+            $param_types .= 's';
         }
         
-        if ($stmt->execute()) {
-            $success_message = "Cập nhật trạng thái đơn hàng thành công!";
+        if ($has_status_note) {
+            $update_fields[] = 'status_note = ?';
+            $params[] = $status_note;
+            $param_types .= 's';
+        }
+        
+        if ($has_updated_at) {
+            $update_fields[] = 'updated_at = NOW()';
+        }
+        
+        $params[] = $order_id;
+        $param_types .= 'i';
+        
+        $sql = "UPDATE orders SET " . implode(', ', $update_fields) . " WHERE id = ?";
+        $stmt = $conn->prepare($sql);
+        
+        if ($stmt) {
+            $stmt->bind_param($param_types, ...$params);
+            if ($stmt->execute()) {
+                $success_message = "Cập nhật trạng thái đơn hàng và thanh toán thành công!";
+            } else {
+                $error_message = "Không thể cập nhật trạng thái: " . $conn->error;
+            }
+            $stmt->close();
         } else {
-            $error_message = "Không thể cập nhật trạng thái đơn hàng: " . $conn->error;
+            $error_message = "Không thể chuẩn bị câu lệnh cập nhật.";
         }
     } else {
-        $error_message = "Trạng thái không hợp lệ!";
+        if (!$status_valid) {
+            $error_message = "Trạng thái đơn hàng không hợp lệ!";
+        } else {
+            $error_message = "Trạng thái thanh toán không hợp lệ!";
+        }
     }
 }
+
 
 // Lấy thông tin đơn hàng
 $sql = "SELECT o.*, u.fullname, u.email, u.phone 
@@ -127,61 +157,37 @@ $status_classes = [
     'delivered' => 'success',
     'cancelled' => 'danger'
 ];
+
+$payment_statuses = [
+    'pending' => 'Chờ thanh toán',
+    'paid' => 'Đã thanh toán',
+    'failed' => 'Thanh toán thất bại',
+    'refunded' => 'Đã hoàn tiền'
+];
+
+$payment_status_classes = [
+    'pending' => 'badge-warning',
+    'paid' => 'badge-success',
+    'failed' => 'badge-danger',
+    'refunded' => 'badge-info'
+];
+
+// Set page title
+$order_title = '';
+if (!empty($order['custom_order_id'])) {
+    $order_title = htmlspecialchars($order['custom_order_id']);
+} elseif (isset($order['order_number'])) {
+    $order_title = htmlspecialchars($order['order_number']);
+} else {
+    $order_title = '#' . $order_id;
+}
+$page_title = "Chi tiết đơn hàng " . $order_title;
+
+// Include header
+require_once __DIR__ . '/../includes/admin-header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chi tiết đơn hàng <?php 
-        if (!empty($order['custom_order_id'])) {
-            echo htmlspecialchars($order['custom_order_id']);
-        } elseif (isset($order['order_number'])) {
-            echo htmlspecialchars($order['order_number']);
-        } else {
-            echo '#' . $order_id;
-        } 
-    ?> - Admin</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f8f9fa;
-        }
-        .container-fluid {
-            padding: 0;
-        }
-        .sidebar {
-            background-color: #343a40;
-            color: white;
-            min-height: 100vh;
-            padding-top: 20px;
-        }
-        .sidebar .nav-link {
-            color: rgba(255,255,255,.75);
-            padding: 10px 20px;
-        }
-        .sidebar .nav-link:hover {
-            color: white;
-            background-color: rgba(255,255,255,.1);
-        }
-        .content {
-            padding: 20px;
-        }
-        .header {
-            background-color: #f8f9fa;
-            padding: 15px 20px;
-            border-bottom: 1px solid #dee2e6;
-            margin-bottom: 20px;
-        }
-        .card {
-            margin-bottom: 20px;
-            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
-        }
+<style>
         .order-status {
             font-weight: bold;
             padding: 5px 10px;
@@ -193,6 +199,10 @@ $status_classes = [
         .status-badge {
             font-size: 0.8rem;
             padding: 0.25rem 0.5rem;
+        }
+        .payment-status-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.6rem;
         }
         .timeline {
             position: relative;
@@ -241,73 +251,12 @@ $status_classes = [
             margin-bottom: 20px;
         }
     </style>
-</head>
-<body>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-md-2 sidebar">
-                <h4 class="text-center mb-4">Admin Panel</h4>
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link" href="../index.php">
-                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../products/index.php">
-                            <i class="fas fa-coffee mr-2"></i> Sản phẩm
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="index.php">
-                            <i class="fas fa-shopping-cart mr-2"></i> Đơn hàng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../users/index.php">
-                            <i class="fas fa-users mr-2"></i> Người dùng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../statistics/top-customers.php">
-                            <i class="fas fa-chart-bar mr-2"></i> Thống kê
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../logout.php">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            
-            <!-- Main content -->
-            <div class="col-md-10">
-                <div class="header d-flex justify-content-between align-items-center">
-                    <h2>Chi tiết đơn hàng <?php 
-                        if (!empty($order['custom_order_id'])) {
-                            echo htmlspecialchars($order['custom_order_id']);
-                        } elseif (isset($order['order_number'])) {
-                            echo htmlspecialchars($order['order_number']);
-                        } else {
-                            echo '#' . $order_id;
-                        } 
-                    ?></h2>
-                    <a href="index.php" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left"></i> Quay lại danh sách
-                    </a>
-                </div>
-                
-                <div class="content">
-                    <?php if (isset($success_message)): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if (isset($error_message)): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="index.php" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại danh sách
+    </a>
+</div>
                     <div class="row">
                         <div class="col-md-8">
                             <div class="card">
@@ -339,28 +288,50 @@ $status_classes = [
                                         <div class="col-md-6">
                                             <p><strong>Tổng tiền:</strong> <?php echo number_format($order['total_amount'], 0, ',', '.'); ?> VNĐ</p>
                                             <p><strong>Phương thức thanh toán:</strong> <?php echo $order['payment_method'] ?? 'N/A'; ?></p>
-                                            <p><strong>Trạng thái thanh toán:</strong> <?php echo $order['payment_status'] ?? 'Chưa thanh toán'; ?></p>
+                                            <p>
+                                                <strong>Trạng thái thanh toán:</strong>
+                                                <?php
+                                                $currentPaymentStatus = $order['payment_status'] ?? 'pending';
+                                                $paymentStatusLabel = $payment_statuses[$currentPaymentStatus] ?? $currentPaymentStatus;
+                                                $paymentStatusClass = $payment_status_classes[$currentPaymentStatus] ?? 'badge-secondary';
+                                                ?>
+                                                <span class="badge <?php echo $paymentStatusClass; ?> payment-status-badge">
+                                                    <?php echo $paymentStatusLabel; ?>
+                                                </span>
+                                            </p>
                                         </div>
                                     </div>
                                     
-                                    <form method="POST" class="mt-3">
-                                        <div class="form-group">
-                                            <label for="status">Cập nhật trạng thái đơn hàng</label>
-                                            <select class="form-control" id="status" name="status">
-                                                <?php foreach ($statuses as $value => $label): ?>
-                                                    <option value="<?php echo $value; ?>" <?php echo ($value == $order['status']) ? 'selected' : ''; ?>>
-                                                        <?php echo $label; ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="status_note">Ghi chú trạng thái (tùy chọn)</label>
-                                            <textarea class="form-control" id="status_note" name="status_note" rows="2"><?php echo htmlspecialchars($order['status_note'] ?? ''); ?></textarea>
-                                        </div>
-                                        <input type="hidden" name="action" value="update_status">
-                                        <button type="submit" class="btn btn-primary">Cập nhật trạng thái</button>
-                                    </form>
+                                    <div class="mt-3">
+                                        <form method="POST">
+                                            <div class="form-group">
+                                                <label for="status">Cập nhật trạng thái đơn hàng</label>
+                                                <select class="form-control" id="status" name="status">
+                                                    <?php foreach ($statuses as $value => $label): ?>
+                                                        <option value="<?php echo $value; ?>" <?php echo ($value == $order['status']) ? 'selected' : ''; ?>>
+                                                            <?php echo $label; ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="payment_status">Cập nhật trạng thái thanh toán</label>
+                                                <select class="form-control" id="payment_status" name="payment_status">
+                                                    <?php foreach ($payment_statuses as $key => $label): ?>
+                                                        <option value="<?php echo $key; ?>" <?php echo ($key == $currentPaymentStatus) ? 'selected' : ''; ?>>
+                                                            <?php echo $label; ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="status_note">Ghi chú trạng thái (tùy chọn)</label>
+                                                <textarea class="form-control" id="status_note" name="status_note" rows="2"><?php echo htmlspecialchars($order['status_note'] ?? ''); ?></textarea>
+                                            </div>
+                                            <input type="hidden" name="action" value="update_status">
+                                            <button type="submit" class="btn btn-primary">Cập nhật trạng thái</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                             
@@ -505,11 +476,7 @@ $status_classes = [
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<?php
+// Include footer
+require_once __DIR__ . '/../includes/admin-footer.php';
+?>

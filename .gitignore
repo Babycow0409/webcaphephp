@@ -1,0 +1,33 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+*.txt
+!readme.txt
+
+# Debug files
+*_debug.txt
+*_log.txt
+debug*.php
+test_*.php
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Database dumps (if sensitive)
+# *.sql
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Uploads (optional - uncomment if you don't want to track uploads)
+# uploads/
+

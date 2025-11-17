@@ -12,63 +12,71 @@ $user_id = $_SESSION['user_id'];
 $success_msg = '';
 $error_msg = '';
 
+// Kiểm tra nếu vừa cập nhật thành công
+if (isset($_GET['updated'])) {
+    $success_msg = "Thông tin cá nhân đã được cập nhật";
+}
+
 // Lấy thông tin người dùng
-$stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
-$stmt->bind_param("i", $user_id);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
+$user_query = $conn->query("SELECT * FROM users WHERE id = " . intval($user_id));
+if (!$user_query) {
+    die("Database error: " . $conn->error);
+}
+$user = $user_query->fetch_assoc();
+$user_query->free();
 
 // Xử lý cập nhật thông tin
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $fullname = trim($_POST['fullname']);
-    $email = trim($_POST['email']);
-    $phone = trim($_POST['phone']);
-    
-    // Kiểm tra các trường mật khẩu trước khi sử dụng
+    $fullname = isset($_POST['fullname']) ? trim($_POST['fullname']) : '';
+    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+    $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
     $current_password = isset($_POST['current_password']) ? trim($_POST['current_password']) : '';
     $new_password = isset($_POST['new_password']) ? trim($_POST['new_password']) : '';
     $confirm_password = isset($_POST['confirm_password']) ? trim($_POST['confirm_password']) : '';
     
-    // Cập nhật thông tin cơ bản
+    // Cập nhật thông tin cơ bản (khi có fullname, email, phone)
     if (!empty($fullname) && !empty($email) && !empty($phone)) {
-        $stmt = $conn->prepare("UPDATE users SET fullname = ?, email = ?, phone = ? WHERE id = ?");
-        $stmt->bind_param("sssi", $fullname, $email, $phone, $user_id);
+        $update_stmt = $conn->prepare("UPDATE users SET fullname = ?, email = ?, phone = ? WHERE id = ?");
+        $update_stmt->bind_param("sssi", $fullname, $email, $phone, $user_id);
         
-        if ($stmt->execute()) {
+        if ($update_stmt->execute()) {
             $_SESSION['fullname'] = $fullname;
-            $success_msg = "Thông tin cá nhân đã được cập nhật";
+            $update_stmt->close();
             
             // Cập nhật recipient_name và phone trong bảng addresses
-            $update_addresses = $conn->prepare("UPDATE addresses SET recipient_name = ?, phone = ? WHERE user_id = ?");
-            $update_addresses->bind_param("ssi", $fullname, $phone, $user_id);
-            $update_addresses->execute();
+            $addr_stmt = $conn->prepare("UPDATE addresses SET recipient_name = ?, phone = ? WHERE user_id = ?");
+            if ($addr_stmt) {
+                $addr_stmt->bind_param("ssi", $fullname, $phone, $user_id);
+                $addr_stmt->execute();
+                $addr_stmt->close();
+            }
             
-            // Cập nhật lại thông tin người dùng
-            $stmt = $conn->prepare("SELECT * FROM users WHERE id = ?");
-            $stmt->bind_param("i", $user_id);
-            $stmt->execute();
-            $user = $stmt->get_result()->fetch_assoc();
+            // Redirect để reload trang
+            header("Location: profile.php?updated=1");
+            exit;
         } else {
-            $error_msg = "Cập nhật thông tin thất bại";
+            $error_msg = "Lỗi cập nhật: " . $conn->error;
+            $update_stmt->close();
         }
     }
     
-    // Đổi mật khẩu chỉ khi có đủ 3 trường
-    if (!empty($current_password) && !empty($new_password) && !empty($confirm_password)) {
+    // Đổi mật khẩu (chỉ khi fullname rỗng = form mật khẩu)
+    if (empty($fullname) && !empty($current_password) && !empty($new_password) && !empty($confirm_password)) {
         if ($new_password !== $confirm_password) {
-            $error_msg = "Mật khẩu mới và xác nhận mật khẩu không khớp";
+            $error_msg = "Mật khẩu mới không khớp";
         } else if (!password_verify($current_password, $user['password'])) {
             $error_msg = "Mật khẩu hiện tại không đúng";
         } else {
-            $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
-            $stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
-            $stmt->bind_param("si", $hashed_password, $user_id);
+            $hashed = password_hash($new_password, PASSWORD_DEFAULT);
+            $pwd_stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
+            $pwd_stmt->bind_param("si", $hashed, $user_id);
             
-            if ($stmt->execute()) {
+            if ($pwd_stmt->execute()) {
                 $success_msg = "Mật khẩu đã được cập nhật";
             } else {
-                $error_msg = "Cập nhật mật khẩu thất bại";
+                $error_msg = "Lỗi cập nhật mật khẩu: " . $conn->error;
             }
+            $pwd_stmt->close();
         }
     }
 }
@@ -412,18 +420,18 @@ while ($row = $result->fetch_assoc()) {
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="fullname" class="required">Họ tên</label>
-                                <input type="text" id="fullname" name="fullname" value="<?php echo htmlspecialchars($user['fullname']); ?>" required>
+                                <input type="text" id="fullname" name="fullname" value="<?php echo htmlspecialchars($user['fullname'] ?? ''); ?>" required>
                             </div>
                             
                             <div class="form-group">
                                 <label for="email" class="required">Email</label>
-                                <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+                                <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>" required>
                             </div>
                         </div>
                         
                         <div class="form-group">
                             <label for="phone" class="required">Số điện thoại</label>
-                            <input type="tel" id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone']); ?>" required>
+                            <input type="tel" id="phone" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>" required>
                         </div>
                         
                         <div class="form-group">
@@ -435,10 +443,6 @@ while ($row = $result->fetch_assoc()) {
                 <div class="profile-card payment-section">
                     <h2>Thay đổi mật khẩu</h2>
                     <form method="POST" action="" class="payment-form">
-                        <input type="hidden" name="fullname" value="<?php echo htmlspecialchars($user['fullname']); ?>">
-                        <input type="hidden" name="email" value="<?php echo htmlspecialchars($user['email']); ?>">
-                        <input type="hidden" name="phone" value="<?php echo htmlspecialchars($user['phone']); ?>">
-                        
                         <div class="form-group">
                             <label for="current_password" class="required">Mật khẩu hiện tại</label>
                             <input type="password" id="current_password" name="current_password" required>

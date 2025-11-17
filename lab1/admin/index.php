@@ -1,11 +1,5 @@
 <?php
-session_start();
-
-// Kiểm tra đăng nhập
-if (!isset($_SESSION["admin"])) {
-    header("Location: login.php");
-    exit();
-}
+$page_title = "Dashboard";
 
 // Kết nối database
 $servername = "localhost";
@@ -21,14 +15,23 @@ if ($conn->connect_error) {
     die("Kết nối thất bại: " . $conn->connect_error);
 }
 
-// Lấy thông tin admin hiện tại
-$admin = $_SESSION["admin"];
-
 // Thống kê tổng quan
 $totalProducts = $conn->query("SELECT COUNT(*) as count FROM products")->fetch_assoc()['count'];
 $totalUsers = $conn->query("SELECT COUNT(*) as count FROM users")->fetch_assoc()['count'];
 $totalOrders = $conn->query("SELECT COUNT(*) as count FROM orders")->fetch_assoc()['count'] ?? 0;
-$totalRevenue = $conn->query("SELECT SUM(total_amount) as total FROM orders WHERE status = 'completed'")->fetch_assoc()['total'] ?? 0;
+
+// Tính doanh thu từ các đơn hàng đã thanh toán hoặc đã giao hàng
+// Kiểm tra xem có cột payment_status không
+$check_payment_status = $conn->query("SHOW COLUMNS FROM orders LIKE 'payment_status'");
+$has_payment_status = $check_payment_status && $check_payment_status->num_rows > 0;
+
+if ($has_payment_status) {
+    // Nếu có payment_status, tính từ các đơn hàng đã thanh toán
+    $totalRevenue = $conn->query("SELECT SUM(total_amount) as total FROM orders WHERE payment_status = 'paid' AND status != 'cancelled'")->fetch_assoc()['total'] ?? 0;
+} else {
+    // Nếu không có payment_status, tính từ các đơn hàng đã giao hàng
+    $totalRevenue = $conn->query("SELECT SUM(total_amount) as total FROM orders WHERE status = 'delivered'")->fetch_assoc()['total'] ?? 0;
+}
 
 // Đơn hàng gần đây
 $recentOrders = [];
@@ -66,118 +69,27 @@ if ($ordersQuery->num_rows > 0) {
 $topProducts = $conn->query("SELECT id, name, price, 0 as order_count 
                             FROM products 
                             ORDER BY id DESC LIMIT 5");
+
+// Include header
+require_once __DIR__ . '/includes/admin-header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Cà Phê Đậm Đà</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container-fluid {
-            padding: 0;
-        }
-        .sidebar {
-            background-color: #343a40;
-            color: white;
-            min-height: 100vh;
-            padding-top: 20px;
-        }
-        .sidebar .nav-link {
-            color: rgba(255,255,255,.75);
-            padding: 10px 20px;
-        }
-        .sidebar .nav-link:hover {
-            color: white;
-            background-color: rgba(255,255,255,.1);
-        }
-        .content {
-            padding: 20px;
-        }
-        .header {
-            background-color: #f8f9fa;
-            padding: 15px 20px;
-            border-bottom: 1px solid #dee2e6;
-            margin-bottom: 20px;
-        }
-        .card {
-            margin-bottom: 20px;
-        }
-        .stats-card {
-            color: white;
-            padding: 20px;
-            border-radius: 5px;
-            text-align: center;
-        }
-        .stats-card h3 {
-            font-size: 18px;
-            margin-bottom: 10px;
-        }
-        .stats-card p {
-            font-size: 24px;
-            margin: 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-md-2 sidebar">
-                <h4 class="text-center mb-4">Admin Panel</h4>
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="index.php">
-                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="products/index.php">
-                            <i class="fas fa-coffee mr-2"></i> Sản phẩm
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="orders/index.php">
-                            <i class="fas fa-shopping-cart mr-2"></i> Đơn hàng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="users/index.php">
-                            <i class="fas fa-users mr-2"></i> Người dùng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="statistics/top-customers.php">
-                            <i class="fas fa-chart-bar mr-2"></i> Thống kê
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="logout.php">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            
-            <!-- Main content -->
-            <div class="col-md-10">
-                <div class="header d-flex justify-content-between align-items-center">
-                    <h2>Dashboard</h2>
-                    <div>
-                        <i class="fas fa-user mr-1"></i> 
-                        <?php echo $admin["name"]; ?>
-                    </div>
-                </div>
-                
-                <div class="content">
+<style>
+    .stats-card {
+        color: white;
+        padding: 20px;
+        border-radius: 5px;
+        text-align: center;
+    }
+    .stats-card h3 {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+    .stats-card p {
+        font-size: 24px;
+        margin: 0;
+    }
+</style>
                     <h3>Chào mừng đến với trang quản trị!</h3>
                     <p>Đây là trang quản trị của website Cà Phê Đậm Đà.</p>
                     
@@ -224,13 +136,7 @@ $topProducts = $conn->query("SELECT id, name, price, 0 as order_count
                             <p>Hãy sử dụng menu bên trái để truy cập các chức năng quản trị.</p>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<?php
+// Include footer
+require_once __DIR__ . '/includes/admin-footer.php';
+?>

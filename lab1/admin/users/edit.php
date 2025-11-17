@@ -1,11 +1,5 @@
 <?php
-session_start();
-
-// Kiểm tra đăng nhập
-if (!isset($_SESSION["admin"])) {
-    header("Location: ../login.php");
-    exit();
-}
+$page_title = "Chỉnh sửa người dùng";
 
 // Kết nối database
 $servername = "localhost";
@@ -101,101 +95,37 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_user'])) {
         $stmt->close();
     }
 }
+
+// Include header
+require_once __DIR__ . '/../includes/admin-header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chỉnh sửa người dùng - Admin</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container-fluid {
-            padding: 0;
-        }
-        .sidebar {
-            background-color: #343a40;
-            color: white;
-            min-height: 100vh;
-            padding-top: 20px;
-        }
-        .sidebar .nav-link {
-            color: rgba(255,255,255,.75);
-            padding: 10px 20px;
-        }
-        .sidebar .nav-link:hover {
-            color: white;
-            background-color: rgba(255,255,255,.1);
-        }
-        .sidebar .nav-link.active {
-            color: white;
-            background-color: rgba(255,255,255,.2);
-        }
-        .content {
-            padding: 20px;
-        }
-        .header {
-            background-color: #f8f9fa;
-            padding: 15px 20px;
-            border-bottom: 1px solid #dee2e6;
-            margin-bottom: 20px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-md-2 sidebar">
-                <h4 class="text-center mb-4">Admin Panel</h4>
-                <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link" href="../index.php">
-                            <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../products/index.php">
-                            <i class="fas fa-coffee mr-2"></i> Sản phẩm
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../orders/index.php">
-                            <i class="fas fa-shopping-cart mr-2"></i> Đơn hàng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="../users/index.php">
-                            <i class="fas fa-users mr-2"></i> Người dùng
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../statistics/top-customers.php">
-                            <i class="fas fa-chart-bar mr-2"></i> Thống kê
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="../logout.php">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
-                        </a>
-                    </li>
-                </ul>
-            </div>
-            
-            <!-- Main content -->
-            <div class="col-md-10">
-                <div class="header">
-                    <h2>Chỉnh sửa người dùng</h2>
-                </div>
-                
-                <div class="content">
+<style>
+    .content {
+        background-color: white;
+        color: #000;
+    }
+    
+    .content-wrapper {
+        background-color: white;
+        color: #000;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
+    }
+    
+    .card {
+        margin-bottom: 20px;
+        color: #000;
+    }
+</style>
+
+<div class="content-wrapper">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="index.php" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
                     <div class="card">
                         <div class="card-body">
                             <?php if ($success): ?>
@@ -263,9 +193,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_user'])) {
             </div>
         </div>
     </div>
-    
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html> 
+</div>
+
+<?php
+// Include footer
+require_once __DIR__ . '/../includes/admin-footer.php';
+?> 

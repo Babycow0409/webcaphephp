@@ -14673,3 +14673,235 @@
     [quantity] => 1
 )
 
+2025-09-09 09:56:13 - Cart in cart.php: Array
+(
+    [0] => Array
+        (
+            [id] => 20
+            [name] => Robusta Uganda
+            [price] => 200000
+            [image] => uploads/products/product_6805d87d6a14b.jpg
+            [quantity] => 2
+        )
+
+    [1] => Array
+        (
+            [id] => 21
+            [name] => Robusta Việt Nam (Cà phê Vối)
+            [price] => 150000
+            [image] => uploads/products/product_6805d8b4a0501.jpg
+            [quantity] => 4
+        )
+
+    [2] => Array
+        (
+            [id] => 22
+            [name] => Robusta Ấn Độ (Indian Robusta Cherry)
+            [price] => 350000
+            [image] => uploads/products/product_6805da1d277cd.png
+            [quantity] => 3
+        )
+
+    [3] => Array
+        (
+            [id] => 23
+            [name] => Robusta Buôn Ma Thuột
+            [price] => 150000
+            [image] => uploads/products/product_6820415606312.jpg
+            [quantity] => 2
+        )
+
+    [4] => Array
+        (
+            [id] => 24
+            [name] => Robusta Indonesia (Java, Sumatra)
+            [price] => 300000
+            [image] => uploads/products/product_682041dee6967.jpg
+            [quantity] => 1
+        )
+
+    [5] => Array
+        (
+            [id] => 25
+            [name] => Robusta Brazil (Conilon)
+            [price] => 350000
+            [image] => uploads/products/product_6820472686640.jpg
+            [quantity] => 1
+        )
+
+    [6] => Array
+        (
+            [id] => 26
+            [name] => Robusta Congo (DRC – Democratic Republic of Congo)
+            [price] => 350000
+            [image] => uploads/products/product_68204dc0ae5fb.png
+            [quantity] => 1
+        )
+
+    [7] => Array
+        (
+            [id] => 77
+            [name] => hiu
+            [price] => 1000000
+            [image] => uploads/products/product_6822b8b8409f1.jpg
+            [quantity] => 1
+        )
+
+    [8] => Array
+        (
+            [id] => 41
+            [name] => Caturra
+            [price] => 30000
+            [image] => uploads/products/product_682197aec360e.jpg
+            [quantity] => 1
+        )
+
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 20
+    [name] => Robusta Uganda
+    [price] => 200000
+    [image] => uploads/products/product_6805d87d6a14b.jpg
+    [quantity] => 2
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 21
+    [name] => Robusta Việt Nam (Cà phê Vối)
+    [price] => 150000
+    [image] => uploads/products/product_6805d8b4a0501.jpg
+    [quantity] => 4
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 22
+    [name] => Robusta Ấn Độ (Indian Robusta Cherry)
+    [price] => 350000
+    [image] => uploads/products/product_6805da1d277cd.png
+    [quantity] => 3
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 23
+    [name] => Robusta Buôn Ma Thuột
+    [price] => 150000
+    [image] => uploads/products/product_6820415606312.jpg
+    [quantity] => 2
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 24
+    [name] => Robusta Indonesia (Java, Sumatra)
+    [price] => 300000
+    [image] => uploads/products/product_682041dee6967.jpg
+    [quantity] => 1
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 25
+    [name] => Robusta Brazil (Conilon)
+    [price] => 350000
+    [image] => uploads/products/product_6820472686640.jpg
+    [quantity] => 1
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 26
+    [name] => Robusta Congo (DRC – Democratic Republic of Congo)
+    [price] => 350000
+    [image] => uploads/products/product_68204dc0ae5fb.png
+    [quantity] => 1
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 77
+    [name] => hiu
+    [price] => 1000000
+    [image] => uploads/products/product_6822b8b8409f1.jpg
+    [quantity] => 1
+)
+
+2025-09-09 09:56:13 - Processing item: Array
+(
+    [id] => 41
+    [name] => Caturra
+    [price] => 30000
+    [image] => uploads/products/product_682197aec360e.jpg
+    [quantity] => 1
+)
+
+2025-09-09 09:56:23 - Cart in cart.php: Array
+(
+    [0] => Array
+        (
+            [id] => 22
+            [name] => Robusta Ấn Độ (Indian Robusta Cherry)
+            [price] => 350000
+            [image] => uploads/products/product_6805da1d277cd.png
+            [quantity] => 1
+        )
+
+)
+
+2025-09-09 09:56:23 - Processing item: Array
+(
+    [id] => 22
+    [name] => Robusta Ấn Độ (Indian Robusta Cherry)
+    [price] => 350000
+    [image] => uploads/products/product_6805da1d277cd.png
+    [quantity] => 1
+)
+
+2025-10-19 11:56:02 - Cart in cart.php: Array
+(
+    [0] => Array
+        (
+            [id] => 22
+            [name] => Robusta Ấn Độ (Indian Robusta Cherry)
+            [price] => 350000
+            [image] => uploads/products/product_6805da1d277cd.png
+            [quantity] => 23
+        )
+
+)
+
+2025-10-19 11:56:02 - Processing item: Array
+(
+    [id] => 22
+    [name] => Robusta Ấn Độ (Indian Robusta Cherry)
+    [price] => 350000
+    [image] => uploads/products/product_6805da1d277cd.png
+    [quantity] => 23
+)
+
+2025-11-12 17:30:44 - Cart in cart.php: Array
+(
+    [0] => Array
+        (
+            [id] => 20
+            [name] => Robusta Uganda
+            [price] => 200000
+            [image] => uploads/products/product_6805d87d6a14b.jpg
+            [quantity] => 1
+        )
+
+)
+
+2025-11-12 17:30:44 - Processing item: Array
+(
+    [id] => 20
+    [name] => Robusta Uganda
+    [price] => 200000
+    [image] => uploads/products/product_6805d87d6a14b.jpg
+    [quantity] => 1
+)
+

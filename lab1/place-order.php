@@ -3,6 +3,7 @@ session_start();
 include 'includes/db_connect.php';
 require_once 'includes/cart_functions.php';
 require_once 'includes/db_checks.php';
+require_once 'classes/Customer.php';
 
 // Đảm bảo các cột cần thiết đã tồn tại trong database
 checkOrderSystemDb($conn);
@@ -295,6 +296,10 @@ try {
             $update_stock->execute();
         }
     }
+
+    // Cập nhật tổng chi tiêu của khách hàng
+    $customer = new Customer($conn, $user_id);
+    $customer->updateTotalSpent($totalAmount);
     
     // Hoàn tất transaction
     $conn->commit();

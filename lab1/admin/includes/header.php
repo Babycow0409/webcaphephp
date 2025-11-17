@@ -86,6 +86,7 @@ $admin = $result->fetch_assoc();
             <h2>Admin Panel</h2>
             <ul class="menu">
                 <li><a href="../index.php">Dashboard</a></li>
+                <li><a href="../employees/index.php">Nhân viên</a></li>
                 <li><a href="../products/index.php">Sản phẩm</a></li>
                 <li><a href="../orders/index.php">Đơn hàng</a></li>
                 <li><a href="../users/index.php">Người dùng</a></li>
